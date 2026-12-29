@@ -672,6 +672,19 @@ def test_serialize_declarations():
     assert serialize(rules) == source
 
 
+def test_serialize_parse_errors():
+    # ParseError nodes for malformed or empty input have no CSS text of
+    # their own, so serializing them writes nothing instead of raising.
+    declarations = parse_declaration_list('color: red; b|); width: 1px')
+    assert serialize(declarations) == 'color: red;  width: 1px;'
+    assert serialize(parse_rule_list('a{b}]')) == 'a{b}'
+    assert serialize(parse_stylesheet(']]')) == ''
+    assert serialize([parse_one_component_value('')]) == ''
+    assert serialize([parse_one_component_value('a b')]) == ''
+    assert serialize([parse_one_declaration('b)')]) == ''
+    assert serialize([parse_one_rule('')]) == ''
+
+
 def test_serialize_rules_with_functions():
     source = '''
         foo#bar.baz {
